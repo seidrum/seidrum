@@ -125,13 +125,13 @@ impl DispatchEngine {
         payload: &[u8],
         timeout: Duration,
     ) -> crate::Result<Vec<u8>> {
-        let reply_subject = format!("_reply.{}", ulid::Ulid::new());
+        let reply_subject = format!("_reply.{}", ulid::Ulid::generate());
         debug!(subject = %subject, reply_subject = %reply_subject, "publishing request");
 
         // Create a one-shot subscription on the reply subject (capacity 1).
         // Subscribe BEFORE publishing to avoid race conditions.
         let (reply_tx, mut reply_rx) = mpsc::channel::<DispatchedEvent>(1);
-        let reply_sub_id = ulid::Ulid::new().to_string();
+        let reply_sub_id = ulid::Ulid::generate().to_string();
         {
             let mut state = self.state.write().await;
             state.senders.insert(reply_sub_id.clone(), reply_tx);

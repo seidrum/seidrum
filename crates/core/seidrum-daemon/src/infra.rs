@@ -20,7 +20,7 @@ pub fn is_nats_reachable(port: u16) -> bool {
 }
 
 /// Pinned NATS server version.
-pub const NATS_VERSION: &str = "2.10.24";
+pub const NATS_VERSION: &str = "2.15.3";
 
 /// How NATS is managed.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -203,7 +203,7 @@ impl InfraManager {
         let (os, arch) = platform_pair()?;
         let version = &self.config.nats.version;
         let url = format!(
-            "https://github.com/nats-io/nats-server/releases/download/v{version}/nats-server-v{version}-{os}-{arch}.zip"
+            "https://github.com/nats-io/nats-server/releases/download/v{version}/nats-server-v{version}-{os}-{arch}.tar.gz"
         );
 
         info!(%url, "Downloading NATS server");
@@ -235,14 +235,18 @@ impl InfraManager {
 
         pb.set_message("Extracting...");
 
-        // Extract nats-server binary from zip
-        let cursor = std::io::Cursor::new(&bytes);
-        let mut archive = zip::ZipArchive::new(cursor).context("Failed to open NATS zip")?;
+        // Current nats-server releases publish gzip-compressed tarballs.
+        let cursor = std::io::Cursor::new(bytes);
+        let decoder = flate2::read::GzDecoder::new(cursor);
+        let mut archive = tar::Archive::new(decoder);
 
         let mut found = false;
-        for i in 0..archive.len() {
-            let mut file = archive.by_index(i)?;
-            let name = file.name().to_string();
+        for entry in archive.entries().context("Failed to read NATS archive")? {
+            let mut file = entry.context("Failed to read NATS archive entry")?;
+            let name = file
+                .path()
+                .map(|path| path.to_string_lossy().into_owned())
+                .unwrap_or_default();
             if name.ends_with("/nats-server") || name == "nats-server" {
                 std::fs::create_dir_all(dest.parent().unwrap())?;
                 let mut out = std::fs::File::create(&dest)?;

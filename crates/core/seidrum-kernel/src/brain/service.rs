@@ -538,7 +538,7 @@ async fn reply_with<T: serde::Serialize>(
 /// Generate a content key from timestamp and a ULID suffix.
 fn generate_content_key(_content_type: &str) -> String {
     let now = Utc::now().format("%Y%m%d");
-    let suffix = ulid::Ulid::new().to_string().to_lowercase();
+    let suffix = ulid::Ulid::generate().to_string().to_lowercase();
     format!("content_{}_{}", now, &suffix[..8])
 }
 
@@ -554,13 +554,13 @@ fn generate_entity_key(name: &str) -> String {
 
 /// Generate a fact key.
 fn generate_fact_key() -> String {
-    let id = ulid::Ulid::new().to_string().to_lowercase();
+    let id = ulid::Ulid::generate().to_string().to_lowercase();
     format!("fact_{}", &id[..12])
 }
 
 /// Generate a task key.
 fn generate_task_key() -> String {
-    let id = ulid::Ulid::new().to_string().to_lowercase();
+    let id = ulid::Ulid::generate().to_string().to_lowercase();
     format!("task_{}", &id[..12])
 }
 
@@ -1715,7 +1715,7 @@ async fn handle_conversation_create(
     let req: ConversationCreateRequest =
         serde_json::from_slice(&msg.payload).context("parse conversation.create")?;
 
-    let conv_id = ulid::Ulid::new().to_string();
+    let conv_id = ulid::Ulid::generate().to_string();
     let now = Utc::now();
 
     let doc = serde_json::json!({
@@ -2142,7 +2142,7 @@ async fn handle_skill_save(
         return Ok(());
     }
 
-    let skill_id = req.id.unwrap_or_else(|| ulid::Ulid::new().to_string());
+    let skill_id = req.id.unwrap_or_else(|| ulid::Ulid::generate().to_string());
 
     // Validate skill ID format
     if skill_id.is_empty()
@@ -2463,7 +2463,7 @@ async fn handle_user_create(
     let now = Utc::now();
     let user_id = format!(
         "user_{}",
-        &ulid::Ulid::new().to_string().to_lowercase()[..12]
+        &ulid::Ulid::generate().to_string().to_lowercase()[..12]
     );
 
     // Check for duplicate username
@@ -2890,7 +2890,7 @@ async fn handle_audit_store(
 
     let key = format!(
         "audit_{}",
-        &ulid::Ulid::new().to_string().to_lowercase()[..12]
+        &ulid::Ulid::generate().to_string().to_lowercase()[..12]
     );
     let doc = serde_json::json!({
         "_key": key,
@@ -3008,7 +3008,7 @@ async fn handle_apikey_create(
     let now = Utc::now();
     let key_id = format!(
         "apikey_{}",
-        &ulid::Ulid::new().to_string().to_lowercase()[..12]
+        &ulid::Ulid::generate().to_string().to_lowercase()[..12]
     );
 
     let doc = serde_json::json!({

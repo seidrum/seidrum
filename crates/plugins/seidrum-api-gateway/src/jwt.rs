@@ -47,8 +47,10 @@ pub struct JwtService {
 impl JwtService {
     pub fn new(secret: &str, token_ttl_secs: u64) -> Self {
         Self {
-            encoding_key: EncodingKey::from_secret(secret.as_bytes()),
-            decoding_key: DecodingKey::from_secret(secret.as_bytes()),
+            encoding_key: EncodingKey::from_secret(secret.as_bytes())
+                .expect("JWT HMAC secret must be non-empty"),
+            decoding_key: DecodingKey::from_secret(secret.as_bytes())
+                .expect("JWT HMAC secret must be non-empty"),
             token_ttl_secs,
             revoked: Arc::new(RwLock::new(HashSet::new())),
         }
@@ -63,7 +65,7 @@ impl JwtService {
         user_id: Option<String>,
     ) -> Result<String> {
         let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
-        let jti = ulid::Ulid::new().to_string();
+        let jti = ulid::Ulid::generate().to_string();
 
         let claims = Claims {
             jti,
@@ -82,11 +84,13 @@ impl JwtService {
     /// Validate a JWT token and return the claims.
     /// Returns an error if the token is expired, invalid, or revoked.
     pub async fn validate_token(&self, token: &str) -> Result<Claims> {
-        let mut validation = Validation::default();
-        validation.validate_exp = true;
-        validation.leeway = 0;
+        let mut validation = Validation {
+            validate_exp: true,
+            leeway: 0,
+            algorithms: vec![Algorithm::HS256],
+            ..Validation::default()
+        };
         validation.required_spec_claims.clear();
-        validation.algorithms = vec![Algorithm::HS256];
 
         let token_data = decode::<Claims>(token, &self.decoding_key, &validation)
             .map_err(|e| anyhow::anyhow!("JWT validation failed: {e}"))?;

@@ -78,7 +78,7 @@ impl ArangoClient {
         trace!("  -> {} {}", status, &text);
 
         let val: Value = serde_json::from_str(&text)
-            .with_context(|| format!("invalid JSON from ArangoDB: {}", &text))?;
+            .with_context(|| format!("invalid JSON from ArangoDB: {text}"))?;
         Ok(val)
     }
 
@@ -99,7 +99,7 @@ impl ArangoClient {
         trace!("  -> {} {}", status, &text);
 
         let val: Value = serde_json::from_str(&text)
-            .with_context(|| format!("invalid JSON from ArangoDB: {}", &text))?;
+            .with_context(|| format!("invalid JSON from ArangoDB: {text}"))?;
         Ok(val)
     }
 
@@ -429,7 +429,7 @@ impl ArangoClient {
 
         let text = resp.text().await.context("failed to read response body")?;
         let val: Value = serde_json::from_str(&text)
-            .with_context(|| format!("invalid JSON from ArangoDB: {}", &text))?;
+            .with_context(|| format!("invalid JSON from ArangoDB: {text}"))?;
 
         if val.get("error").and_then(|v| v.as_bool()).unwrap_or(false) {
             return Ok(None);

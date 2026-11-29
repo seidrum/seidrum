@@ -3,7 +3,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use redb::{Database, ReadableTable};
+use redb::{Database, ReadableDatabase, ReadableTable};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -1270,13 +1270,16 @@ impl OutboundDeliveryStore for RedbTurnStore {
             .map_err(|error| {
                 RuntimeError::Store(format!("failed to open outbound deliveries table: {error}"))
             })?;
-        table
-            .get(delivery_id)
-            .map_err(|error| {
+        let bytes = {
+            let found = table.get(delivery_id).map_err(|error| {
                 RuntimeError::Store(format!("failed to read outbound delivery: {error}"))
-            })?
-            .map(|data| {
-                serde_json::from_slice(data.value()).map_err(|error| {
+            })?;
+            let bytes = found.map(|data| data.value().to_vec());
+            bytes
+        };
+        bytes
+            .map(|bytes| {
+                serde_json::from_slice(&bytes).map_err(|error| {
                     RuntimeError::Store(format!("failed to deserialize outbound delivery: {error}"))
                 })
             })
@@ -1349,13 +1352,16 @@ impl DurableJobStore for RedbTurnStore {
             .map_err(|error| {
                 RuntimeError::Store(format!("failed to open job definitions table: {error}"))
             })?;
-        table
-            .get(job_id)
-            .map_err(|error| {
+        let bytes = {
+            let found = table.get(job_id).map_err(|error| {
                 RuntimeError::Store(format!("failed to read job definition: {error}"))
-            })?
-            .map(|data| {
-                serde_json::from_slice(data.value()).map_err(|error| {
+            })?;
+            let bytes = found.map(|data| data.value().to_vec());
+            bytes
+        };
+        bytes
+            .map(|bytes| {
+                serde_json::from_slice(&bytes).map_err(|error| {
                     RuntimeError::Store(format!("failed to deserialize job definition: {error}"))
                 })
             })
@@ -1419,11 +1425,16 @@ impl DurableJobStore for RedbTurnStore {
         let table = read_txn.open_table(JOB_RUNS_TABLE).map_err(|error| {
             RuntimeError::Store(format!("failed to open job runs table: {error}"))
         })?;
-        table
-            .get(run_id)
-            .map_err(|error| RuntimeError::Store(format!("failed to read job run: {error}")))?
-            .map(|data| {
-                serde_json::from_slice(data.value()).map_err(|error| {
+        let bytes = {
+            let found = table
+                .get(run_id)
+                .map_err(|error| RuntimeError::Store(format!("failed to read job run: {error}")))?;
+            let bytes = found.map(|data| data.value().to_vec());
+            bytes
+        };
+        bytes
+            .map(|bytes| {
+                serde_json::from_slice(&bytes).map_err(|error| {
                     RuntimeError::Store(format!("failed to deserialize job run: {error}"))
                 })
             })
@@ -1778,7 +1789,7 @@ where
 }
 
 fn new_record_id() -> String {
-    ulid::Ulid::new().to_string()
+    ulid::Ulid::generate().to_string()
 }
 
 /// Boundary adapters that let the runtime spine talk to Seidrum's existing

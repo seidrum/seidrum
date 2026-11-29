@@ -182,7 +182,7 @@ impl Drop for PendingGuard {
 #[async_trait]
 impl Interceptor for WsRemoteInterceptor {
     async fn intercept(&self, subject: &str, payload: &mut Vec<u8>) -> InterceptResult {
-        let request_id = ulid::Ulid::new().to_string();
+        let request_id = ulid::Ulid::generate().to_string();
 
         // Register a oneshot to receive the client's reply, with a cap so a
         // misbehaving client can't OOM the server (M2). The cap is checked

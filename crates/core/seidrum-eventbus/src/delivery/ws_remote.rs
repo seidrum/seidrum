@@ -122,7 +122,7 @@ impl DeliveryChannel for WsRemoteChannel {
         _config: &ChannelConfig,
     ) -> DeliveryResult<DeliveryReceipt> {
         let start = SystemTime::now();
-        let request_id = ulid::Ulid::new().to_string();
+        let request_id = ulid::Ulid::generate().to_string();
 
         // Register a oneshot to receive the client's reply.
         let (tx, rx) = oneshot::channel::<WsDeliveryReply>();

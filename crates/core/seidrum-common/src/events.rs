@@ -56,7 +56,7 @@ impl EventEnvelope {
         payload: &T,
     ) -> Result<Self, serde_json::Error> {
         Ok(Self {
-            id: ulid::Ulid::new().to_string(),
+            id: ulid::Ulid::generate().to_string(),
             event_type: event_type.to_string(),
             timestamp: Utc::now(),
             source: source.to_string(),
@@ -1340,7 +1340,7 @@ mod tests {
     #[test]
     fn roundtrip_event_envelope() {
         let envelope = EventEnvelope {
-            id: ulid::Ulid::new().to_string(),
+            id: ulid::Ulid::generate().to_string(),
             event_type: "channel.telegram.inbound".to_string(),
             timestamp: Utc::now(),
             source: "plugin-telegram".to_string(),

@@ -10,7 +10,7 @@ path = "src/main.rs"
 [dependencies]
 seidrum-common = { path = "../../core/seidrum-common" }
 tokio = { version = "1", features = ["full"] }
-reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
+reqwest = { version = "0.13", features = ["json", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"
@@ -18,5 +18,5 @@ tracing-subscriber = "0.3"
 clap = { version = "4", features = ["derive", "env"] }
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
-dirs = "5"
+dirs = "7"
 futures = "0.3"

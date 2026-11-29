@@ -284,7 +284,7 @@ async fn spawn_capability_listener(
                 }
             };
 
-            let request_id = ulid::Ulid::new().to_string();
+            let request_id = ulid::Ulid::generate().to_string();
 
             conn_inner.add_pending(
                 request_id.clone(),
@@ -330,7 +330,7 @@ async fn spawn_health_listener(plugin_id: &str, nats: &BusClient, connections: &
                 None => continue,
             };
 
-            let request_id = ulid::Ulid::new().to_string();
+            let request_id = ulid::Ulid::generate().to_string();
 
             conn_inner.add_pending(
                 request_id.clone(),

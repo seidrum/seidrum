@@ -47,7 +47,7 @@ async fn test_builtin_search_skills() {
 #[ignore]
 async fn test_builtin_save_and_load_skill() {
     let bus = common::connect_bus().await;
-    let skill_desc = format!("E2E test skill {}", ulid::Ulid::new());
+    let skill_desc = format!("E2E test skill {}", ulid::Ulid::generate());
 
     // Save
     let save_resp = call_builtin(

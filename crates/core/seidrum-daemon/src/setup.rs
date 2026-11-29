@@ -71,7 +71,7 @@ pub async fn run(paths: &SeidrumPaths, use_defaults: bool) -> Result<()> {
     let infra_config = InfraConfig {
         nats: NatsConfig {
             mode: NatsMode::Native,
-            version: "2.10.24".to_string(),
+            version: "2.15.3".to_string(),
             port: 4222,
             http_port: 8222,
         },
@@ -149,9 +149,9 @@ pub async fn run(paths: &SeidrumPaths, use_defaults: bool) -> Result<()> {
 
 /// Generate a random alphanumeric password.
 fn generate_password(len: usize) -> String {
-    use rand::distributions::Alphanumeric;
-    use rand::Rng;
-    rand::thread_rng()
+    use rand::distr::Alphanumeric;
+    use rand::RngExt;
+    rand::rng()
         .sample_iter(&Alphanumeric)
         .take(len)
         .map(char::from)
