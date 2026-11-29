@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-1. **Rust** 1.88 or newer — [rustup.rs](https://rustup.rs). The repository includes `rust-toolchain.toml`, so `rustup` will select the pinned toolchain automatically.
+1. **Rust** 1.100.1 — [rustup.rs](https://rustup.rs). `rust-toolchain.toml` pins that compiler (workspace MSRV 1.98), so `rustup` selects it automatically.
 2. **Docker** — [docker.com/get-started](https://docker.com/get-started) (required for ArangoDB on macOS; on Linux, Podman also works)
 3. **At least one LLM API key** — Google (Gemini) or OpenAI
 
@@ -118,6 +118,15 @@ Stops all plugins, the kernel and ArangoDB.
 
 If you prefer to manage ArangoDB yourself (e.g., running on a remote server), just start them before running `seidrum start`. It will detect the running services and skip managed infrastructure automatically.
 
+## Upgrading an existing install
+
+The November 2026 dependency upgrade changes the on-disk eventbus database
+and the Rust toolchain. Follow [UPGRADING.md](UPGRADING.md) before you
+restart a kernel that already has `data/eventbus.redb`. ArangoDB is a
+separate database and stays in place. An empty `GATEWAY_JWT_SECRET` makes
+the API gateway panic at startup. Leave that variable unset when you are
+not using JWT.
+
 ## Troubleshooting
 
 **Port 8529 already in use**: Another ArangoDB instance is running. Either stop it, or Seidrum will detect it and use the existing one.
@@ -130,13 +139,16 @@ If you prefer to manage ArangoDB yourself (e.g., running on a remote server), ju
 
 **Dashboard shows "Unauthorized"**: Enter your `GATEWAY_API_KEY` (from `.env`) in the login prompt.
 
+**Kernel log says "Manual upgrade required"**: `data/eventbus.redb` was written by redb 2. The upgraded kernel will not open it. Follow [UPGRADING.md](UPGRADING.md). The log is `~/.seidrum/logs/kernel.log`.
+
 ## File locations
 
 | Path | Purpose |
 |------|---------|
-| `~/.seidrum/bin/` | Kernel binary |
-| `~/.seidrum/data/nats/` | seidrum-eventbus data |
-| `~/.seidrum/logs/` | Process log files |
+| `~/.seidrum/bin/` | Managed binaries |
+| `data/eventbus.redb` | Eventbus redb file, under the kernel's working directory, unless `EVENTBUS_DATA_DIR` is set. See [UPGRADING.md](UPGRADING.md) before opening a file written by an older build. |
+| `~/.seidrum/data/eventbus/` | Store directory referenced by the legacy NATS launcher. `seidrum start` does not put the eventbus redb file here. |
+| `~/.seidrum/logs/` | Process log files, including `kernel.log` |
 | `~/.seidrum/pids/` | PID files and metadata |
 | `~/.seidrum/infra.yaml` | Infrastructure configuration |
 | `config/platform.yaml` | Kernel configuration |

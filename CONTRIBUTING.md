@@ -15,7 +15,8 @@ Thank you for your interest in contributing to Seidrum.
 ## Development setup
 
 ```bash
-# Prerequisites: Rust 1.88 or newer, NATS Server, ArangoDB 3.12+
+# Prerequisites: Rust 1.100.1 (see rust-toolchain.toml; MSRV is 1.98), ArangoDB 3.12+
+# Existing installs: docs/UPGRADING.md before restarting on old data
 
 # Start infrastructure
 docker compose up -d nats arangodb
