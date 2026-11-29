@@ -18,8 +18,8 @@ clap = { version = "4", features = ["derive", "env"] }
 anyhow = "1"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
-async-imap = "0.10"
-async-native-tls = "0.5"
+async-imap = "0.12"
+async-native-tls = "0.6"
 tokio-util = { version = "0.7", features = ["compat"] }
-lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
-mail-parser = "0.9"
+lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls", "ring", "webpki-roots", "smtp-transport", "builder"] }
+mail-parser = "1"

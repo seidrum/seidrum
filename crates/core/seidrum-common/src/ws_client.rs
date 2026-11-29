@@ -317,7 +317,7 @@ impl WsClient {
     }
 
     fn next_correlation_id() -> String {
-        ulid::Ulid::new().to_string()
+        ulid::Ulid::generate().to_string()
     }
 
     async fn wait_until_connected(&self, timeout: Duration) -> Result<()> {
@@ -944,7 +944,7 @@ mod tests {
                             match value.get("op").and_then(|op| op.as_str()) {
                                 Some("subscribe") => {
                                     let cid = value.get("correlation_id").cloned().unwrap_or(serde_json::Value::Null);
-                                    let id = format!("server-sub-{}", ulid::Ulid::new());
+                                    let id = format!("server-sub-{}", ulid::Ulid::generate());
                                     server_sub_id = Some(id.clone());
                                     let reply = serde_json::json!({"op":"subscribed","id":id,"correlation_id":cid});
                                     writer.send(Message::text(reply.to_string())).await.unwrap();

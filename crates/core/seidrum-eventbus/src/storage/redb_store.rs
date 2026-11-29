@@ -3,7 +3,7 @@ use super::{
     RetryableDelivery, StorageError, StorageResult, StoredEvent,
 };
 use async_trait::async_trait;
-use redb::{Database, ReadableTable};
+use redb::{Database, ReadableDatabase, ReadableTable};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
@@ -184,12 +184,17 @@ impl EventStore for RedbEventStore {
             let events_table = read_txn.open_table(EVENTS_TABLE).map_err(|e| {
                 StorageError::DatabaseError(format!("failed to open events table: {e}"))
             })?;
-            match events_table
-                .get(seq)
-                .map_err(|e| StorageError::DatabaseError(format!("failed to get event: {e}")))?
-            {
-                Some(data) => {
-                    let bytes = data.value().to_vec();
+            // AccessGuard borrows the table. Copy the bytes out before the
+            // table (and the `?` temporary that holds the guard) is dropped.
+            let bytes = {
+                let found = events_table
+                    .get(seq)
+                    .map_err(|e| StorageError::DatabaseError(format!("failed to get event: {e}")))?
+                    .map(|data| data.value().to_vec());
+                found
+            };
+            match bytes {
+                Some(bytes) => {
                     let event: StoredEvent = serde_json::from_slice(&bytes).map_err(|e| {
                         StorageError::OperationFailed(format!("failed to deserialize: {e}"))
                     })?;

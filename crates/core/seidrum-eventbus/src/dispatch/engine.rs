@@ -763,7 +763,7 @@ impl DispatchEngine {
     )> {
         Self::validate_subject(subject_pattern)?;
 
-        let subscription_id = ulid::Ulid::new().to_string();
+        let subscription_id = ulid::Ulid::generate().to_string();
         let (tx, rx) = mpsc::channel(DEFAULT_CHANNEL_CAPACITY);
 
         let entry = SubscriptionEntry {
@@ -794,7 +794,7 @@ impl DispatchEngine {
     ) -> crate::Result<String> {
         Self::validate_subject(subject_pattern)?;
 
-        let subscription_id = ulid::Ulid::new().to_string();
+        let subscription_id = ulid::Ulid::generate().to_string();
 
         let entry = SubscriptionEntry {
             id: subscription_id.clone(),

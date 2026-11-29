@@ -1338,12 +1338,12 @@ async fn create_apikey_handler(
     let raw_key = format!(
         "sk_{}_{}",
         &user_id[5..], // strip "user_" prefix
-        ulid::Ulid::new().to_string().to_lowercase()
+        ulid::Ulid::generate().to_string().to_lowercase()
     );
 
     // Hash the key for storage
     use sha2::{Digest, Sha256};
-    let key_hash = format!("{:x}", Sha256::digest(raw_key.as_bytes()));
+    let key_hash = encode_hex(Sha256::digest(raw_key.as_bytes()).as_slice());
 
     let expires_at = req
         .expires_in_days
@@ -1697,4 +1697,14 @@ async fn serve_static(uri: Uri) -> impl IntoResponse {
             }
         }
     }
+}
+
+fn encode_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    out
 }

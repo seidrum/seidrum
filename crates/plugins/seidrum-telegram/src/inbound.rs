@@ -83,7 +83,7 @@ pub async fn handle_message(
     } else if let Some(voice) = msg.voice() {
         let transcript = match crate::voice::transcribe_voice(
             &config.token,
-            &voice.file.id,
+            voice.file.id.0.as_str(),
             &config.whisper_cli,
             &config.whisper_model,
         )
@@ -122,7 +122,7 @@ pub async fn handle_message(
         if let Some(photo) = photos.last() {
             let attachment = crate::media::download_photo(
                 &config.token,
-                &photo.file.id,
+                photo.file.id.0.as_str(),
                 Some(photo.file.size as u64),
             )
             .await?;
@@ -156,7 +156,7 @@ pub async fn handle_message(
 
         let attachment = crate::media::download_document(
             &config.token,
-            &doc.file.id,
+            doc.file.id.0.as_str(),
             Some(mime),
             Some(doc.file.size as u64),
         )

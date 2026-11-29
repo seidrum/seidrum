@@ -41,7 +41,7 @@ pub fn verify_sha256(file_path: &Path, expected: &str) -> Result<bool> {
         hasher.update(&buffer[..n]);
     }
 
-    let computed = format!("{:x}", hasher.finalize());
+    let computed = encode_hex(hasher.finalize().as_slice());
     let matches = computed == expected;
 
     if matches {
@@ -54,6 +54,16 @@ pub fn verify_sha256(file_path: &Path, expected: &str) -> Result<bool> {
     }
 
     Ok(matches)
+}
+
+fn encode_hex(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(HEX[(byte >> 4) as usize] as char);
+        out.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    out
 }
 
 #[cfg(test)]

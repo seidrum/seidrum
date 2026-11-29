@@ -148,8 +148,7 @@ async fn poll_imap(cli: &Cli, nats: &seidrum_common::bus_client::BusClient) -> R
 
         let in_reply_to = parsed
             .in_reply_to()
-            .as_text()
-            .map(|s| s.to_string())
+            .and_then(|ids| ids.first().map(ToString::to_string))
             .unwrap_or_default();
 
         // Thread ID: use In-Reply-To if present, otherwise Message-ID

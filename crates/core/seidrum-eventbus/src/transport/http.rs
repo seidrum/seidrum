@@ -978,7 +978,7 @@ async fn create_subscription(
     // racing DELETE always finds the mapping; if save fails we delete
     // both the mapping and the bus subscription before returning.
     if let Some(store) = &state.store {
-        let persisted_id = format!("ws-{}", ulid::Ulid::new());
+        let persisted_id = format!("ws-{}", ulid::Ulid::generate());
         let now_ms = std::time::SystemTime::now()
             .duration_since(std::time::SystemTime::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
@@ -1273,7 +1273,7 @@ async fn create_interceptor(
     // insert mapping first, then save; on failure roll back both the
     // mapping and the bus registration AND the cap counter.
     if let Some(store) = &state.store {
-        let persisted_id = format!("hi-{}", ulid::Ulid::new());
+        let persisted_id = format!("hi-{}", ulid::Ulid::generate());
         let now_ms = std::time::SystemTime::now()
             .duration_since(std::time::SystemTime::UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
