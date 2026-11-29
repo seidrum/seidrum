@@ -183,6 +183,7 @@ async fn test_my_interceptor() {
 
 ## Reference
 
+- **Dependency upgrade**: see `docs/UPGRADING.md` for the redb file format, JWT secret, and crate API changes from the November 2026 refresh
 - **Event subjects**: see `docs/EVENT_CATALOG.md`
 - **Plugin registration**: see `docs/PLUGIN_SPEC.md`
 - **Eventbus architecture**: see `crates/core/seidrum-eventbus/ARCHITECTURE.md`

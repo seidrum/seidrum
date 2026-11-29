@@ -119,7 +119,7 @@ User passwords are hashed with Argon2id using OWASP-recommended parameters
 | Memory (`m`) | 65536 (64 MiB) | Memory cost per hash |
 | Iterations (`t`) | 3 | Time cost |
 | Parallelism (`p`) | 4 | Degree of parallelism |
-| Salt | 16 bytes | Random, generated via `OsRng` per hash |
+| Salt | 16 bytes | Random, drawn inside `hash_password` for each hash |
 
 Implementation in `auth::hash_password()` and `auth::verify_password()`.
 
@@ -348,7 +348,7 @@ this is acceptable because API keys are fixed-length in practice.
 | Env Var | Required | Default | Description |
 |---------|----------|---------|-------------|
 | `GATEWAY_API_KEY` | Yes | — | Master API key for system access |
-| `GATEWAY_JWT_SECRET` | No | — | HMAC-SHA256 secret for JWT signing (enables JWT auth) |
+| `GATEWAY_JWT_SECRET` | No | unset | HMAC-SHA256 secret for JWT signing. Unset leaves JWT off. A non-empty value enables it. An empty string makes `JwtService::new` panic. See [UPGRADING.md](UPGRADING.md). |
 | `GATEWAY_JWT_TTL` | No | 86400 | JWT token lifetime in seconds |
 | `GATEWAY_RATE_LIMIT` | No | 60 | Regular user requests per minute |
 | `GATEWAY_RATE_LIMIT_ADMIN` | No | 300 | Admin requests per minute |

@@ -83,7 +83,7 @@ There is no architectural distinction between a Telegram adapter, an LLM provide
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) 1.88 or newer. The repository includes `rust-toolchain.toml`, so `rustup` will select the pinned toolchain automatically.
+- [Rust](https://rustup.rs/) 1.100.1. `rust-toolchain.toml` pins that compiler, and the workspace MSRV is 1.98. `rustup` selects the pin automatically. An install from before the November 2026 dependency upgrade should follow [docs/UPGRADING.md](docs/UPGRADING.md) before the new kernel is restarted.
 - [Docker](https://docker.com/get-started) (for ArangoDB)
 
 ### Quick start
@@ -258,6 +258,7 @@ curl -X POST http://localhost:8080/api/v1/storage/set \
 
 Detailed design documents are in [`docs/`](docs/):
 
+- [Upgrading an existing install](docs/UPGRADING.md)
 - [Project vision and principles](docs/PROJECT.md)
 - [System architecture](docs/ARCHITECTURE.md)
 - [Brain schema (ArangoDB)](docs/BRAIN_SCHEMA.md)

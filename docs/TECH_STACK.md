@@ -171,6 +171,8 @@ COPY --from=builder /app/target/x86_64-unknown-linux-musl/release/seidrum-telegr
 ENTRYPOINT ["/seidrum-telegram"]
 ```
 
+The Dockerfiles under `crates/` are what Compose builds. They use `rust:1.100-slim` to compile and `debian:trixie-slim` as the runtime image. See [UPGRADING.md](UPGRADING.md).
+
 Each plugin image: **~15-20 MB**.
 
 ---
